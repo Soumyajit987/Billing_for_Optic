@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — {{ shop_name }}{% endblock %}
+{% block body %}
+<button type="button" id="themeToggleBtn" class="btn-theme-toggle floating-theme-toggle no-print" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+  <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+  <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+</button>
+<main class="auth-wrap">
+  <section class="auth-card">
+    <div class="auth-header">
+      <h1>{{ shop_name }}</h1>
+      <p>Admin Login</p>
+    </div>
+    <form id="adminLoginForm" class="stack-form">
+      <div class="field">
+        <label for="email">Admin Email</label>
+        <input id="email" name="email" type="email" required placeholder="Enter admin email" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="password">Admin Password</label>
+        <input id="password" name="password" type="password" required placeholder="Enter admin password" autocomplete="current-password" />
+      </div>
+      <div id="adminLoginError" class="form-error" hidden></div>
+      <button type="submit" class="btn btn-dark btn-block admin-login-btn">Sign In as Admin</button>
+    </form>
+    <div class="auth-footer">
+      <span>Staff / User?</span>
+      <a href="/login" class="btn btn-outline btn-sm">User Login</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.MonalisaApp.initAdminLogin();
+</script>
+{% endblock %}

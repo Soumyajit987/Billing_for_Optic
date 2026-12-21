@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Billing Dashboard — {{ shop_name }}{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="container">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Create Optical Bill</h2>
+        </div>
+    </div>
+
+    <form id="billForm" class="bill-form">
+      <div class="section-label">Customer &amp; Order Details</div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="customer_name">Customer Name *</label>
+          <input id="customer_name" name="customer_name" type="text" required placeholder="e.g. Rahul Sharma" />
+        </div>
+        <div class="field">
+          <label for="customer_contact">Contact Number *</label>
+          <input id="customer_contact" name="customer_contact" type="text" required placeholder="e.g. 9876543210" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="customer_gender">Gender *</label>
+            <select id="customer_gender" name="customer_gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="customer_age">Age *</label>
+            <input id="customer_age" name="customer_age" type="number" min="0" max="130" required placeholder="32" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="order_date">Order Date *</label>
+          <input id="order_date" name="order_date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="delivery_date">Delivery Date *</label>
+          <input id="delivery_date" name="delivery_date" type="date" required />
+        </div>
+      </div>
+
+      <div class="combo-header">
+        <div class="section-label">Frame &amp; Lens Combos</div>
+        <button type="button" id="addComboBtn" class="btn btn-outline btn-sm">+ Add Another Frame + Lens Combo</button>
+      </div>
+
+      <datalist id="inventoryFrameModels">
+        {% for item in inventory_catalog if item.category in ['Frame', 'Sunglasses', 'Accessory'] %}
+        <option value="{{ item.model_no }}">{{ item.item_name }} ({{ currency }}{{ "%.2f"|format(item.unit_price) }} &middot; Stock: {{ item.stock_qty }})</option>
+        {% endfor %}
+      </datalist>
+      <datalist id="inventoryLensModels">
+        {% for item in inventory_catalog if item.category == 'Lens' %}
+        <option value="{{ item.model_no }}">{{ item.item_name }} ({{ currency }}{{ "%.2f"|format(item.unit_price) }} &middot; Stock: {{ item.stock_qty }})</option>
+        {% endfor %}
+      </datalist>
+
+      <div id="combosContainer" class="combos-list"></div>
+
+      <div class="section-label">Billing Summary</div>
+      <div class="billing-summary-grid">
+        <div class="billing-summary-inputs">
+          <div class="discount-block">
+            <span class="discount-block-label">Discount</span>
+            <div class="discount-check-row">
+            <label class="glass-check discount-toggle">
+              <input id="enable_frame_discount" type="checkbox" />
+              <span>Frame</span>
+            </label>
+            <input id="frame_discount" name="frame_discount" type="number" step="0.01" min="0" value="0" placeholder="Discount" disabled />
+            <select id="frame_discount_type" name="frame_discount_type" disabled>
+              <option value="percent" selected>%</option>
+              <option value="amount">{{ currency }}</option>
+            </select>
+          </div>
+
+          <div class="discount-check-row">
+            <label class="glass-check discount-toggle">
+              <input id="enable_lens_discount" type="checkbox" />
+              <span>Lens</span>
+            </label>
+            <input id="lens_discount" name="lens_discount" type="number" step="0.01" min="0" value="0" placeholder="Discount" disabled />
+            <select id="lens_discount_type" name="lens_discount_type" disabled>
+              <option value="percent" selected>%</option>
+              <option value="amount">{{ currency }}</option>
+            </select>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="tax_rate">Tax / GST (%)</label>
+              <input id="tax_rate" name="tax_rate" type="number" step="0.01" min="0" max="100" value="0" />
+            </div>
+            <div class="field">
+              <label for="advance_amount">Advance ({{ currency }})</label>
+              <input id="advance_amount" name="advance_amount" type="number" step="0.01" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="payment_method">Payment Mode</label>
+              <select id="payment_method" name="payment_method">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="notes">Note (Optional)</label>
+              <input id="notes" name="notes" type="text" placeholder="Any fitting/delivery note" />
+            </div>
+          </div>
+        </div>
+
+        <aside class="price-overview-card">
+          <div class="overview-title">Overview <span>(Prices)</span></div>
+          <div class="overview-rows">
+            <div class="overview-row"><span>Frame Price</span><strong id="liveFramePrice">{{ currency }}0.00</strong></div>
+            <div class="overview-row overview-discount"><span>Frame Discount</span><strong id="liveFrameDiscount">-{{ currency }}0.00</strong></div>
+            <div class="overview-row"><span>Lens Price</span><strong id="liveLensPrice">{{ currency }}0.00</strong></div>
+            <div class="overview-row overview-discount"><span>Lens Discount</span><strong id="liveLensDiscount">-{{ currency }}0.00</strong></div>
+            <div class="overview-divider"></div>
+            <div class="overview-row overview-subtotal"><span>Subtotal (Payable)</span><strong id="liveTotal">{{ currency }}0.00</strong></div>
+            <div class="overview-row"><span>Advance</span><strong id="liveAdvance">{{ currency }}0.00</strong></div>
+            <div class="overview-divider"></div>
+            <div class="overview-row overview-due"><span>Due</span><strong id="liveBalance">{{ currency }}0.00</strong></div>
+          </div>
+        </aside>
+      </div>
+
+      <div id="billFormError" class="form-error" hidden></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-print="false">Save</button>
+        <button type="button" id="saveAndPrintBtn" class="btn btn-dark">Save &amp; Print</button>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__INVENTORY_CATALOG__ = {{ inventory_catalog | tojson }};
+  window.MonalisaApp.initDashboard("{{ currency }}");
+</script>
+{% endblock %}

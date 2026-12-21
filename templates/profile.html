@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Account Settings — {{ shop_name }}{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="container">
+  <div class="grid-2-profile">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Profile Details</h2>
+          <p class="muted">Update your display name. Email address is permanent and cannot be changed.</p>
+        </div>
+        <span class="badge {% if current_user.role == 'admin' %}badge-paid{% else %}badge-partial{% endif %}">
+          {{ "Admin" if current_user.role == "admin" else "Staff User" }}
+        </span>
+      </div>
+
+      <form id="profileForm" class="stack-form">
+        <div class="field">
+          <label for="profile_email">Email Address (Locked)</label>
+          <input id="profile_email" type="email" value="{{ current_user.email }}" disabled readonly />
+        </div>
+        <div class="field">
+          <label for="profile_full_name">Full Name *</label>
+          <input id="profile_full_name" name="full_name" type="text" required minlength="2" maxlength="120" value="{{ current_user.full_name }}" />
+        </div>
+        <div id="profileError" class="form-error" hidden></div>
+        <div id="profileSuccess" class="form-success" hidden></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Name</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Change Password</h2>
+          <p class="muted">Enter your current password to set a new password (minimum 6 characters).</p>
+        </div>
+      </div>
+
+      <form id="passwordForm" class="stack-form">
+        <div class="field">
+          <label for="current_password">Current Password *</label>
+          <input id="current_password" name="current_password" type="password" required autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label for="new_password">New Password *</label>
+          <input id="new_password" name="new_password" type="password" required minlength="6" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm New Password *</label>
+          <input id="confirm_password" name="confirm_password" type="password" required minlength="6" autocomplete="new-password" />
+        </div>
+        <div id="passwordError" class="form-error" hidden></div>
+        <div id="passwordSuccess" class="form-success" hidden></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-dark">Update Password</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.MonalisaApp.initProfile();
+</script>
+{% endblock %}

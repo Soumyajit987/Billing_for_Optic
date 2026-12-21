@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% set is_admin = (current_user and current_user.role == 'admin') %}
+{% block title %}Inventory &amp; Stock Alerts — {{ shop_name }}{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="container">
+  <div id="lowStockBanner" class="alert-banner" hidden>
+    <div>
+      <strong>Low Stock Alert:</strong>
+      <span id="lowStockBannerText">Some items are running low on stock.</span>
+    </div>
+    <button type="button" id="filterLowStockBtn" class="btn btn-outline btn-sm">View Low Stock</button>
+  </div>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Registered Models</span>
+      <strong id="invStatModels" class="stat-value">0</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Total Stock Units</span>
+      <strong id="invStatUnits" class="stat-value">0</strong>
+    </div>
+    <div class="stat-card stat-card-warn">
+      <span class="stat-label">Low Stock Alerts</span>
+      <strong id="invStatLow" class="stat-value">0</strong>
+    </div>
+    <div class="stat-card stat-card-danger">
+      <span class="stat-label">Out of Stock</span>
+      <strong id="invStatOut" class="stat-value">0</strong>
+    </div>
+  </section>
+
+  {% if is_admin %}
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Register Inventory Item</h2>
+        <p class="muted">Admin only: register frames, lenses, sunglasses, or accessories with a unique Model No. and low-stock alert threshold.</p>
+      </div>
+    </div>
+
+    <form id="inventoryForm" class="bill-form">
+      <div class="grid-4">
+        <div class="field">
+          <label for="inv_model_no">Model No. *</label>
+          <input id="inv_model_no" name="model_no" type="text" required placeholder="e.g. RB-5154-BLK" />
+        </div>
+        <div class="field">
+          <label for="inv_item_name">Item Name *</label>
+          <input id="inv_item_name" name="item_name" type="text" required placeholder="e.g. Ray-Ban Clubmaster" />
+        </div>
+        <div class="field">
+          <label for="inv_category">Category *</label>
+          <select id="inv_category" name="category" required>
+            <option value="Frame">Frame</option>
+            <option value="Lens">Lens</option>
+            <option value="Sunglasses">Sunglasses</option>
+            <option value="Accessory">Accessory</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inv_brand">Brand / Company</label>
+          <input id="inv_brand" name="brand" type="text" placeholder="e.g. Ray-Ban / Zeiss" />
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label for="inv_unit_price">Unit Price ({{ currency }}) *</label>
+          <input id="inv_unit_price" name="unit_price" type="number" step="0.01" min="0" value="0" required />
+        </div>
+        <div class="field">
+          <label for="inv_stock_qty">Initial Stock Qty *</label>
+          <input id="inv_stock_qty" name="stock_qty" type="number" min="0" value="10" required />
+        </div>
+        <div class="field">
+          <label for="inv_low_threshold">Low-Stock Alert At *</label>
+          <input id="inv_low_threshold" name="low_stock_threshold" type="number" min="0" value="5" required />
+        </div>
+        <div class="field">
+          <label for="inv_description">Description / Notes</label>
+          <input id="inv_description" name="description" type="text" placeholder="Color, size, coating..." />
+        </div>
+      </div>
+
+      <div id="inventoryFormError" class="form-error" hidden></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">+ Register Item</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <div class="card-header" style="flex-wrap:wrap;">
+      <div>
+        <h2>Inventory Stock &amp; Alerts</h2>
+        <p class="muted">
+          {% if is_admin %}
+          Adjust stock levels inline, monitor low-stock items, or remove discontinued models.
+          {% else %}
+          View current shop stock levels and low-stock alerts (only Admin can add or modify inventory).
+          {% endif %}
+        </p>
+      </div>
+      <div class="filter-bar" style="flex-wrap:wrap;align-items:center;">
+        <input id="inventorySearch" type="search" placeholder="Search model #, name, brand..." style="width:220px;" />
+        <select id="inventoryCategoryFilter" style="width:140px;">
+          <option value="">All Categories</option>
+          <option value="Frame">Frame</option>
+          <option value="Lens">Lens</option>
+          <option value="Sunglasses">Sunglasses</option>
+          <option value="Accessory">Accessory</option>
+        </select>
+        <label class="glass-check">
+          <input id="lowStockOnlyFilter" type="checkbox" />
+          <span>Low Stock Only</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model No.</th>
+            <th>Item &amp; Brand</th>
+            <th>Category</th>
+            <th class="num">Unit Price</th>
+            <th class="num">Stock Qty</th>
+            <th class="num">Alert At</th>
+            <th>Status</th>
+            {% if is_admin %}<th>Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody id="inventoryTableBody">
+          <tr><td colspan="{% if is_admin %}8{% else %}7{% endif %}" class="muted center">Loading inventory...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__INITIAL_INVENTORY__ = {{ initial_inventory | tojson }};
+  window.MonalisaApp.initInventory("{{ currency }}", {{ is_admin | tojson }});
+</script>
+{% endblock %}

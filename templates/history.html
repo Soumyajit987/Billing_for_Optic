@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Billing History — {{ shop_name }}{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="container">
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Total Bills</span>
+      <strong id="statBills" class="stat-value">0</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Total Billed</span>
+      <strong id="statRevenue" class="stat-value">{{ currency }}0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Advance Collected</span>
+      <strong id="statAdvance" class="stat-value">{{ currency }}0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Total Due</span>
+      <strong id="statBalance" class="stat-value">{{ currency }}0.00</strong>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header" style="flex-wrap:wrap;">
+      <div>
+        <h2>Billing History</h2>
+        <p class="muted">Search, filter by status, payment mode, or order dates, print 80mm bills, or export to CSV.</p>
+      </div>
+      <div class="filter-bar" style="flex-wrap:wrap;align-items:center;">
+        <input id="searchInput" type="search" placeholder="Search bill #, customer, contact..." style="width:210px;" />
+        <select id="statusFilter" style="width:125px;">
+          <option value="">All Status</option>
+          <option value="Paid">Paid</option>
+          <option value="Partial">Partial</option>
+          <option value="Pending">Pending</option>
+        </select>
+        <select id="paymentFilter" style="width:130px;">
+          <option value="">All Modes</option>
+          <option value="UPI">UPI</option>
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+        </select>
+        <input id="dateFrom" type="date" title="From Order Date" style="width:142px;" />
+        <input id="dateTo" type="date" title="To Order Date" style="width:142px;" />
+        <select id="sortOrder" style="width:135px;">
+          <option value="desc">Newest First</option>
+          <option value="asc">Oldest First</option>
+        </select>
+        <button type="button" id="exportCsvBtn" class="btn btn-dark btn-sm">Export CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Bill #</th>
+            <th>Customer</th>
+            <th>Order / Delivery</th>
+            <th>Combos</th>
+            <th class="num">Total</th>
+            <th class="num">Advance</th>
+            <th class="num">Payable</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="billsTableBody">
+          <tr><td colspan="9" class="muted center">Loading billing history...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__INITIAL_HISTORY__ = {{ initial_data | tojson }};
+  window.MonalisaApp.initHistory("{{ currency }}");
+</script>
+{% endblock %}

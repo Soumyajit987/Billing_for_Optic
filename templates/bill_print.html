@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ bill.bill_number }} — {{ shop_name }}{% endblock %}
+{% block body %}
+<div class="print-toolbar no-print">
+  <a href="/dashboard" class="btn btn-outline btn-sm">&larr; Back to Billing</a>
+  <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Print Bill</button>
+</div>
+
+<article class="thermal-receipt">
+  <header class="receipt-header">
+    <img src="/static/img/logo.ico" alt="{{ shop_name }} Logo" class="receipt-logo" onerror="this.style.display='none'" />
+    <h1 class="receipt-shop">{{ shop_name }}</h1>
+    <p class="receipt-line">{{ shop_address }}</p>
+    <p class="receipt-line"><strong>Phone:</strong>{{ shop_phone }}</p>
+    <p class="receipt-line"><strong>Email:</strong>{{ shop_email }}</p>
+    
+  </header>
+
+  <div class="receipt-divider"></div>
+
+  <section class="receipt-meta">
+    <div class="meta-row"><span>Bill No:</span><strong>{{ bill.bill_number }}</strong></div>
+    <div class="meta-row"><span>Bill Time:</span><span>{{ bill.created_at | ist_time }}</span></div>
+    <div class="meta-row"><span>Order Date:</span><span>{{ bill.order_date.strftime('%d-%m-%Y') }}</span></div>
+    <div class="meta-row"><span>Delivery Date:</span><span>{{ bill.delivery_date.strftime('%d-%m-%Y') }}</span></div>
+  </section>
+
+  <div class="receipt-divider"></div>
+
+  <section class="receipt-customer">
+    <div class="meta-row"><span>Customer:</span><strong>{{ bill.customer_name }}</strong></div>
+    <div class="meta-row"><span>Contact:</span><span>{{ bill.customer_contact }}</span></div>
+    <div class="meta-row"><span>Gender / Age:</span><span>{{ bill.customer_gender }} / {{ bill.customer_age }} yrs</span></div>
+  </section>
+
+  <div class="receipt-divider"></div>
+
+  <section class="receipt-items">
+    {% for item in bill.items %}
+    <div class="receipt-item">
+      <div class="item-title">
+        <span>Item #{{ loop.index }} (Qty: {{ item.quantity }})</span>
+        <strong>{{ currency }}{{ "%.2f"|format(item.line_total) }}</strong>
+      </div>
+
+      {% if item.lens_model_no or item.lens_company or item.lens_description or item.lens_power_re or item.lens_power_le or item.lens_price > 0 %}
+      <div class="item-subblock">
+        <div class="sub-head">
+          <span>Lens: {{ item.lens_company or "Optical Lens" }}{% if item.lens_model_no %} [{{ item.lens_model_no }}]{% endif %}</span>
+          <span>{{ currency }}{{ "%.2f"|format(item.lens_price) }}</span>
+        </div>
+        {% if item.lens_description %}
+        <div class="sub-detail">{{ item.lens_description }}</div>
+        {% endif %}
+        {% if item.lens_power_re or item.lens_power_le %}
+        <div class="sub-detail">
+          {% if item.lens_power_re %}RE: {{ item.lens_power_re }}{% endif %}
+          {% if item.lens_power_re and item.lens_power_le %} | {% endif %}
+          {% if item.lens_power_le %}LE: {{ item.lens_power_le }}{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if item.frame_model_no or item.frame_name or item.frame_description or item.frame_price > 0 %}
+      <div class="item-subblock">
+        <div class="sub-head">
+          <span>Frame: {{ item.frame_name or "Optical Frame" }}{% if item.frame_model_no %} [{{ item.frame_model_no }}]{% endif %}</span>
+          <span>{{ currency }}{{ "%.2f"|format(item.frame_price) }}</span>
+        </div>
+        {% if item.frame_description %}
+        <div class="sub-detail">{{ item.frame_description }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="receipt-divider"></div>
+
+  <section class="receipt-totals">
+    <div class="meta-row"><span>Subtotal:</span><span>{{ currency }}{{ "%.2f"|format(bill.subtotal) }}</span></div>
+    {% if bill.frame_discount_amount > 0 %}
+    <div class="meta-row">
+      <span>Frame Discount ({% if bill.frame_discount_type == 'percent' %}{{ "%g"|format(bill.frame_discount_value) }}%{% else %}{{ currency }}{% endif %}):</span>
+      <span>-{{ currency }}{{ "%.2f"|format(bill.frame_discount_amount) }}</span>
+    </div>
+    {% endif %}
+    {% if bill.lens_discount_amount > 0 %}
+    <div class="meta-row">
+      <span>Lens Discount ({% if bill.lens_discount_type == 'percent' %}{{ "%g"|format(bill.lens_discount_value) }}%{% else %}{{ currency }}{% endif %}):</span>
+      <span>-{{ currency }}{{ "%.2f"|format(bill.lens_discount_amount) }}</span>
+    </div>
+    {% endif %}
+    {% if bill.discount > 0 and (bill.frame_discount_amount == 0 and bill.lens_discount_amount == 0) %}
+    <div class="meta-row"><span>Discount:</span><span>-{{ currency }}{{ "%.2f"|format(bill.discount) }}</span></div>
+    {% elif bill.frame_discount_amount > 0 and bill.lens_discount_amount > 0 %}
+    <div class="meta-row"><span>Total Discount:</span><span>-{{ currency }}{{ "%.2f"|format(bill.discount) }}</span></div>
+    {% endif %}
+    {% if bill.tax_rate > 0 %}
+    <div class="meta-row"><span>Tax ({{ "%.2f"|format(bill.tax_rate) }}%):</span><span>{{ currency }}{{ "%.2f"|format(bill.total_payable - (bill.subtotal - bill.discount)) }}</span></div>
+    {% endif %}
+    <div class="meta-row total-row"><span>Grand Total({{ currency }}):</span><strong>{{ "%.2f"|format(bill.total_payable) }}</strong></div>
+    <div class="meta-row"><span>Advance({{ currency }}):</span><strong>{{ "%.2f"|format(bill.advance_amount) }}</strong></div>
+    <div class="meta-row payable-row"><span>Due({{ currency }}):</span><strong>{{ "%.2f"|format(bill.balance_payable) }}</strong></div>
+  </section>
+
+  <div class="receipt-divider"></div>
+
+  <footer class="receipt-footer">
+    <div>Payment Mode: {{ bill.payment_method }} | Status: {{ bill.status }}</div>
+    {% if bill.notes %}
+    <div class="receipt-note">Note: {{ bill.notes }}</div>
+    {% endif %}
+    <div class="thanks">Thank you for choosing {{ shop_name }}!</div>
+  </footer>
+</article>
+{% endblock %}

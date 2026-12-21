@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Register — {{ shop_name }}{% endblock %}
+{% block body %}
+<button type="button" id="themeToggleBtn" class="btn-theme-toggle floating-theme-toggle no-print" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+  <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+  <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+</button>
+<main class="auth-wrap">
+  <section class="auth-card">
+    <div class="auth-header">
+      <h1>Create Account</h1>
+      <p>{{ shop_name }} &middot; Staff Registration (Admin Approval Required)</p>
+    </div>
+    <form id="registerForm" class="stack-form">
+      <div class="field">
+        <label for="full_name">Full Name</label>
+        <input id="full_name" name="full_name" type="text" required placeholder="Enter full name" />
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" required placeholder="Enter email" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="password">Password (min 6 chars)</label>
+        <input id="password" name="password" type="password" minlength="6" required placeholder="Create password" autocomplete="new-password" />
+      </div>
+      {% if require_invite_code %}
+      <div class="field">
+        <label for="invite_code">Staff Invite Code *</label>
+        <input id="invite_code" name="invite_code" type="text" required placeholder="Ask Admin for invite code" />
+      </div>
+      {% endif %}
+      <div id="registerError" class="form-error" hidden></div>
+      <div id="registerSuccess" class="form-success" hidden></div>
+      <button type="submit" class="btn btn-primary btn-block">Request Account</button>
+    </form>
+    <div class="auth-footer">
+      <span>Already approved?</span>
+      <a href="/login" class="btn btn-outline btn-sm">Back to Login</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.MonalisaApp.initRegister();
+</script>
+{% endblock %}

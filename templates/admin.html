@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview — {{ shop_name }}{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="container">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Logged-In &amp; Registered Users</h2>
+        <p class="muted">Approve new staff registrations, disable/enable accounts, and monitor login timestamps (IST).</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th class="num">Total Logins</th>
+            <th>Last Login</th>
+            <th>Last IP</th>
+            <th>Registered On</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminUsersBody">
+          <tr><td colspan="8" class="muted center">Loading users...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Full Detailed Activity History</h2>
+        <p class="muted">Complete audit log of user logins, registrations, bills, inventory updates, and deletions.</p>
+      </div>
+      <div class="filter-bar">
+        <input id="adminHistorySearch" type="search" placeholder="Filter by user, action, bill #..." />
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>User</th>
+            <th>Category</th>
+            <th>Bill #</th>
+            <th>Action</th>
+            <th>Details</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody id="adminHistoryBody">
+          <tr><td colspan="7" class="muted center">Loading history...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.MonalisaApp.initAdminPanel();
+</script>
+{% endblock %}

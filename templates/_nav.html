@@ -1,0 +1,25 @@
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-title">{{ shop_name }}</span>
+      <span class="brand-sub">{% if current_user and current_user.role == 'admin' %}Admin Monitor{% else %}Billing Portal{% endif %}</span>
+    </div>
+    <nav class="nav-links">
+      {% if current_user and current_user.role == 'admin' %}
+      <a href="/admin" class="{% if request.path == '/admin' %}active{% endif %}">Admin Overview</a>
+      {% endif %}
+      <a href="/dashboard" class="{% if request.path == '/dashboard' %}active{% endif %}">Billing</a>
+      <a href="/history" class="{% if request.path == '/history' %}active{% endif %}">Overview</a>
+      <a href="/inventory" class="{% if request.path == '/inventory' %}active{% endif %}">
+        Inventory
+        <span id="navLowStockBadge" class="nav-alert-badge" {% if not low_stock_count %}hidden{% endif %}>{{ low_stock_count }}</span>
+      </a>
+      <a href="/profile" class="{% if request.path == '/profile' %}active{% endif %}">Account</a>
+      <button type="button" id="themeToggleBtn" class="btn-theme-toggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+        <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+        <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      </button>
+      <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+    </nav>
+  </div>
+</header>
